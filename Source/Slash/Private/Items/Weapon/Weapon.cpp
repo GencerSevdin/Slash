@@ -2,22 +2,27 @@
 
 
 #include "Items/Weapon/Weapon.h"
-
 #include "DetailLayoutBuilder.h"
 #include "Characters/SlashCharacter.h"
+#include "Items/ItemState.h"
 
-void AWeapon::Equip(USceneComponent* InParent, FName SocketName)
+void AWeapon::AttachMeshToSocket(USceneComponent* InParent, FName SocketName)
 {
 	FAttachmentTransformRules TransformRules(EAttachmentRule::SnapToTarget, true);
 	ItemMesh-> AttachToComponent(InParent, TransformRules, SocketName);
-	ItemState = EItemState::EIS_Equipped;
+}
+
+void AWeapon::Equip(USceneComponent* InParent, FName SocketName)
+{
+	AttachMeshToSocket(InParent, SocketName);
+	ItemState = ItemState::EIS_Equipped;
 }
 void AWeapon::UnEquip(USceneComponent* InParent, FName SocketName)
 {
 	FAttachmentTransformRules TransformRules(EAttachmentRule::SnapToTarget, true);
 	ItemMesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 	ItemMesh-> AttachToComponent(InParent, TransformRules, SocketName);
-	ItemState = EItemState::EIS_Unoccupied;
+	
 }
 
 void AWeapon::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,UPrimitiveComponent* OtherComp,

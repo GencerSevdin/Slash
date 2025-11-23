@@ -75,13 +75,16 @@ void ASlashCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 void ASlashCharacter::Movement(const FInputActionValue& Value)
 {
 	FVector2D MovementVector = Value.Get<FVector2D>();
-	if (ActionState == EActionState::EAS_Attacking) return;
-	const FRotator ControlRotation = GetControlRotation();
-	const FRotator YawRotation (0.f, ControlRotation.Yaw, 0.f);
-	const FVector Direction =  FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-	const FVector TurnDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
-	AddMovementInput(Direction, MovementVector.Y);
-	AddMovementInput(TurnDirection, MovementVector.X);
+	if (ActionState != EActionState::EAS_Unoccupied) return;
+	
+		
+		const FRotator ControlRotation = GetControlRotation();
+		const FRotator YawRotation (0.f, ControlRotation.Yaw, 0.f);
+		const FVector Direction =  FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		const FVector TurnDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		AddMovementInput(Direction, MovementVector.Y);
+		AddMovementInput(TurnDirection, MovementVector.X);
+	
 }
 
 void ASlashCharacter::Look(const FInputActionValue& Value)
@@ -105,31 +108,38 @@ void ASlashCharacter::OnJumpCompleted(const FInputActionValue& Value)
 bool ASlashCharacter::CanDisarm()
 {
 	return ActionState == EActionState::EAS_Unoccupied &&
-		                  CharacterState != ECharacterState::ECS_Unequipped && EquippedWeapon;
+		   CharacterState != ECharacterState::ECS_Unequipped
+		   	&&EquippedWeapon;
 }
 
 bool ASlashCharacter::CanArm()
 {
 	return ActionState == EActionState::EAS_Unoccupied &&
-		                  CharacterState != ECharacterState::ECS_EquipOneHandedWeapon ;
+		                  CharacterState == ECharacterState::ECS_Unequipped && EquippedWeapon;
 }
-
-void ASlashCharacter::PlayEquipMontage(FName SectionName)
+void ASlashCharacter::Arm()
 {
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (AnimInstance && EquipMontage)
+	if (EquippedWeapon)
 	{
-		AnimInstance->Montage_Play(EquipMontage);
-		AnimInstance->Montage_JumpToSection(SectionName, EquipMontage);
-		
+		EquippedWeapon->AttachMeshToSocket(GetMesh(), FName("RightHandSocket"));
 	}
 }
-
+void ASlashCharacter::Disarm()
+{
+	if (EquippedWeapon)
+	{
+		EquippedWeapon->AttachMeshToSocket(GetMesh(), FName("SpineSocket"));
+	}
+}
+void ASlashCharacter::FinishEquipping()
+{
+	ActionState = EActionState::EAS_Unoccupied;
+}
 void ASlashCharacter::PickUp(const FInputActionValue& Value)
 {
 	AWeapon* OverlappingWeapon = Cast<AWeapon>(OverlappingItem);
 	
-	if (OverlappingWeapon)
+	if (OverlappingWeapon /*&& !EquippedWeapon*/)
 	{
 		OverlappingWeapon->Equip(GetMesh(), FName("RightHandSocket"));
 		CharacterState = ECharacterState::ECS_EquipOneHandedWeapon;
@@ -138,16 +148,19 @@ void ASlashCharacter::PickUp(const FInputActionValue& Value)
 	}
 	else
 	{
-		if (CanDisarm() && OverlappingWeapon )
+		if (CanDisarm())
 		{
 			PlayEquipMontage(FName("Unequip"));
-			OverlappingWeapon->UnEquip(GetMesh(), FName("KilicKini"));
-			CharacterState = ECharacterState::ECS_Unequipped;			
+			CharacterState = ECharacterState::ECS_Unequipped;		
+			ActionState = EActionState::EAS_EquippingWeapon;
+
+				
 		}
-		else if (CanArm() )
+		else if (CanArm())
 		{
 			PlayEquipMontage(FName("Equip"));
 			CharacterState = ECharacterState::ECS_EquipOneHandedWeapon;
+			ActionState = EActionState::EAS_EquippingWeapon;
 		}
 	}
 }
@@ -190,6 +203,16 @@ void ASlashCharacter::PlayAttackMontage()
 			break;
 		}
 		AnimInstance->Montage_JumpToSection(SectionName, AttackMontage);
+	}
+}
+void ASlashCharacter::PlayEquipMontage(FName SectionName)
+{
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (AnimInstance && EquipMontage)
+	{
+		AnimInstance->Montage_Play(EquipMontage);
+		AnimInstance->Montage_JumpToSection(SectionName, EquipMontage);
+		
 	}
 }
 

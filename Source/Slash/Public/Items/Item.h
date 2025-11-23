@@ -4,11 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-
 #include "Item.generated.h"
 class USphereComponent;
 
-enum class EItemState : uint8
+enum class ItemState : uint8
 {
 	EIS_Hovering,
 	EIS_Equipped
@@ -41,7 +40,7 @@ protected:
 	virtual void EndSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 							UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 	
-	EItemState ItemState = EItemState::EIS_Hovering;
+	ItemState ItemState = ItemState::EIS_Hovering;
 public:	
 	
 	virtual void Tick(float DeltaTime) override;

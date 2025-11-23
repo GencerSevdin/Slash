@@ -14,8 +14,9 @@ class SLASH_API AWeapon : public AItem
 {
 	GENERATED_BODY()
 	public:
+	void AttachMeshToSocket(USceneComponent* InParent, FName SocketName);
 	 void Equip(USceneComponent* InParent, FName SocketName);
-	 void UnEquip(USceneComponent* InParent, FName SocketName);
+	void UnEquip(USceneComponent* InParent, FName SocketName);
 	protected:
 	
 	virtual void OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

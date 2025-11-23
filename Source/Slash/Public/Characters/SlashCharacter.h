@@ -60,6 +60,14 @@ protected:
 	bool CanAttack();
 	bool CanDisarm();
 	bool CanArm();
+	UFUNCTION(BlueprintCallable)
+	void Disarm();
+	UFUNCTION(BlueprintCallable)
+	void Arm();
+	UFUNCTION(BlueprintCallable)
+	void FinishEquipping();
+	
+	
 	void PlayEquipMontage(FName SectionName);
 private:
 	ECharacterState CharacterState = ECharacterState::ECS_Unequipped;
@@ -81,6 +89,6 @@ private:
 	UAnimMontage* AttackMontage;
 	UPROPERTY(EditAnywhere, Category = Montages)
 	UAnimMontage* EquipMontage;
-	UPROPERTY(VisibleInstanceOnly, Category = Weapon)
+	UPROPERTY(VisibleAnywhere, Category = Weapon)
 	AWeapon* EquippedWeapon;
 };
